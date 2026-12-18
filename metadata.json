@@ -1,0 +1,6 @@
+{
+  "name": "Clínica Odontológica Francisco Lemos",
+  "description": "Consultório odontológico especializado em Ortodontia e Prótese Dentária em Salvador, BA. Faça uma triagem rápida e agende sua avaliação pelo WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta extraída fielmente da logo Ortolemos — Dr. Francisco Lemos */
+  --color-brand-50: #eef3fb;
+  --color-brand-100: #dce6f7;
+  --color-brand-200: #b8ccf0;
+  --color-brand-500: #2949a8;
+  --color-brand-600: #203b94;
+  --color-brand-700: #193187;
+  --color-brand-800: #13297c;
+  --color-brand-900: #0a1f6e;
+  --color-brand-950: #041763;
+
+  /* Neutros clínicos frios (<5% saturação, harmonia com o azul royal) */
+  --color-canvas-50: #f7f9fc;
+  --color-canvas-100: #eff3fa;
+  --color-canvas-200: #dce3f0;
+  --color-ink-900: #0a1642;
+  --color-ink-700: #334366;
+  --color-ink-500: #5c6c8e;
+
+  /* Verde clínico refinado exclusivo para CTAs diretos de WhatsApp */
+  --color-wa-600: #15803d;
+  --color-wa-700: #166534;
+  --color-wa-50: #ecfdf5;
+
+  /* Tipografia editorial de tradição (serifa) + leitura limpa (sans) */
+  --font-display: "Playfair Display", Georgia, Cambria, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink-900);
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes subtle-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-subtle-float {
+  animation: subtle-float 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-subtle-float {
+    animation: none;
+  }
+}
