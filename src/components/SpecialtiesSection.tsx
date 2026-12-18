@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, MessageCircle, Plus, Search, X } from 'lucide-react';
 import {
   PROCEDURES_CATALOG,
@@ -22,21 +22,26 @@ export function SpecialtiesSection({ onSelectSpecialty }: SpecialtiesSectionProp
 
   useEffect(() => {
     if (!selectedProcedure) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setSelectedProcedure(null);
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [selectedProcedure]);
 
   const trimmedQuery = searchQuery.trim();
   const isSearching = trimmedQuery.length > 0;
-  const filteredProcedures = filterProcedures(
-    PROCEDURES_CATALOG,
-    activeCategory,
-    searchQuery
+  const filteredProcedures = useMemo(
+    () => filterProcedures(PROCEDURES_CATALOG, activeCategory, searchQuery),
+    [activeCategory, searchQuery]
   );
 
   // Na visão padrão ("Todos" sem busca), destacamos os 6 principais em cards amplos 4:3
@@ -66,7 +71,7 @@ export function SpecialtiesSection({ onSelectSpecialty }: SpecialtiesSectionProp
   return (
     <section
       id="especialidades"
-      className="py-20 lg:py-24 bg-canvas-50 scroll-mt-20"
+      className="cv-auto py-20 lg:py-24 bg-canvas-50 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Cabeçalho enxuto + Busca rápida */}
@@ -214,13 +219,17 @@ export function SpecialtiesSection({ onSelectSpecialty }: SpecialtiesSectionProp
               return (
                 <article
                   key={procedure.id}
-                  className="group flex flex-col rounded-2xl bg-white border border-canvas-200 hover:border-brand-300 hover:shadow-[0_14px_34px_-14px_rgba(13,31,107,0.18)] overflow-hidden transition-all duration-300 ease-out motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.015] will-change-transform"
+                  className="group flex flex-col rounded-2xl bg-white border border-canvas-200 hover:border-brand-300 hover:shadow-[0_14px_34px_-14px_rgba(13,31,107,0.18)] overflow-hidden transition-all duration-300 ease-out motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.015]"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-950">
                     {procedure.image && !imgFailed ? (
                       <img
                         src={procedure.image}
                         alt={procedure.imageAlt || procedure.title}
+                        width={800}
+                        height={600}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() =>
                           setFailedImages((prev) => ({
@@ -304,7 +313,7 @@ export function SpecialtiesSection({ onSelectSpecialty }: SpecialtiesSectionProp
                 return (
                   <article
                     key={procedure.id}
-                    className="group flex flex-col sm:flex-row items-stretch gap-4 rounded-xl border border-canvas-200/90 hover:border-brand-300 hover:shadow-[0_12px_28px_-14px_rgba(13,31,107,0.16)] p-3.5 transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.012] will-change-transform bg-canvas-50/40 hover:bg-white"
+                    className="group flex flex-col sm:flex-row items-stretch gap-4 rounded-xl border border-canvas-200/90 hover:border-brand-300 hover:shadow-[0_12px_28px_-14px_rgba(13,31,107,0.16)] p-3.5 transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.012] bg-canvas-50/40 hover:bg-white"
                   >
                     <button
                       type="button"
@@ -321,6 +330,10 @@ export function SpecialtiesSection({ onSelectSpecialty }: SpecialtiesSectionProp
                         <img
                           src={procedure.image}
                           alt={procedure.imageAlt || procedure.title}
+                          width={800}
+                          height={600}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() =>
                             setFailedImages((prev) => ({
@@ -410,6 +423,9 @@ export function SpecialtiesSection({ onSelectSpecialty }: SpecialtiesSectionProp
                 <img
                   src={selectedProcedure.image}
                   alt={selectedProcedure.imageAlt || selectedProcedure.title}
+                  width={800}
+                  height={600}
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover object-center"
                 />

@@ -15,7 +15,7 @@ export function MobileStickyBar({ onStartTriage }: MobileStickyBarProps) {
     <div
       role="region"
       aria-label="Atalhos rápidos de agendamento"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-canvas-200 px-3 flex items-center gap-2.5 shadow-[0_-4px_18px_rgba(4,23,99,0.08)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white border-t border-canvas-200 px-3 flex items-center gap-2.5 shadow-[0_-4px_18px_rgba(4,23,99,0.08)]"
     >
       <button
         type="button"

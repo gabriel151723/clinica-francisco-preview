@@ -5,8 +5,6 @@ interface BrandLogoProps {
   className?: string;
 }
 
-const LOGO_SRC = '/assets/aistudio/image_ac90ce66.png';
-
 export function BrandLogo({ variant = 'navbar', className = '' }: BrandLogoProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -51,22 +49,29 @@ export function BrandLogo({ variant = 'navbar', className = '' }: BrandLogoProps
 
   const frameClasses =
     variant === 'footer'
-      ? 'w-[236px] h-[72px] rounded-xl px-3 py-1.5'
+      ? 'w-[236px] h-[72px] rounded-xl px-2.5 py-1'
       : variant === 'hero'
-        ? 'w-[216px] h-[66px] rounded-xl px-2.5 py-1.5'
-        : 'w-[178px] sm:w-[206px] h-[52px] sm:h-[58px] rounded-lg px-2.5 py-1';
+        ? 'w-[216px] h-[66px] rounded-xl px-2 py-1'
+        : 'w-[172px] sm:w-[206px] h-[48px] sm:h-[58px] rounded-lg px-2 py-1';
 
   return (
     <div
       className={`relative overflow-hidden bg-[#13297C] shrink-0 flex items-center justify-center ${frameClasses} ${className}`}
     >
-      <img
-        src={LOGO_SRC}
-        alt="Logo Dr. Francisco Lemos — Ortolemos Consultório Odontológico"
-        referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
-        className="h-full w-full object-cover object-center"
-      />
+      <picture className="h-full w-full flex items-center justify-center">
+        <source srcSet="/logo-ortolemos.webp" type="image/webp" />
+        <img
+          src="/logo-ortolemos.png"
+          alt="Logo Dr. Francisco Lemos — Ortolemos Consultório Odontológico"
+          width={460}
+          height={144}
+          loading={variant === 'footer' ? 'lazy' : 'eager'}
+          decoding="async"
+          fetchPriority={variant === 'navbar' ? 'high' : undefined}
+          onError={() => setHasError(true)}
+          className="h-full w-full object-contain object-center"
+        />
+      </picture>
     </div>
   );
 }

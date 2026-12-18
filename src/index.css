@@ -59,6 +59,11 @@
   animation: subtle-float 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -15,7 +15,7 @@ export function CredibilitySection() {
   return (
     <section
       id="clinica"
-      className="py-20 lg:py-24 bg-canvas-50 border-t border-canvas-200/80 scroll-mt-20"
+      className="cv-auto py-20 lg:py-24 bg-canvas-50 border-t border-canvas-200/80 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Bloco 1: Legado Familiar de +35 anos — Composição fotográfica de estrutura clínica */}
@@ -26,6 +26,10 @@ export function CredibilitySection() {
                 <img
                   src={CLINIC_CONFIG.images.clinicRoom}
                   alt="Sala clínica moderna da Clínica Odontológica Francisco Lemos em Salvador"
+                  width={642}
+                  height={860}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setClinicImgFailed(true)}
                   className="absolute inset-0 h-full w-full object-cover object-center"
@@ -53,6 +57,10 @@ export function CredibilitySection() {
                 <img
                   src={CLINIC_CONFIG.images.receptionLounge}
                   alt="Recepção acolhedora da Clínica Odontológica Francisco Lemos em Salvador"
+                  width={860}
+                  height={480}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setLoungeImgFailed(true)}
                   className="absolute inset-0 h-full w-full object-cover object-center"

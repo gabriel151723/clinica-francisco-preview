@@ -416,6 +416,45 @@ function InteractiveMapWorkbench() {
   const [originMarkerPosition, setOriginMarkerPosition] =
     useState<google.maps.LatLngLiteral | null>(null);
 
+  const formContainerRef = useRef<HTMLFormElement | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showSuggestions) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (
+        formContainerRef.current &&
+        event.target instanceof Node &&
+        !formContainerRef.current.contains(event.target)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showSuggestions]);
+
   const { suggestions, isLoading: autocompleteLoading, resetSession } =
     useAutocompleteSuggestions(showSuggestions ? originInput : '', 'pt-BR', 'BR');
 
@@ -462,6 +501,7 @@ function InteractiveMapWorkbench() {
       await place.fetchFields({
         fields: ['location', 'formattedAddress', 'displayName'],
       });
+      if (!isMountedRef.current) return;
       resetSession();
 
       if (place.location) {
@@ -481,6 +521,7 @@ function InteractiveMapWorkbench() {
         });
       }
     } catch (err: unknown) {
+      if (!isMountedRef.current) return;
       if (isQuotaError(err)) {
         window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
       }
@@ -532,6 +573,7 @@ function InteractiveMapWorkbench() {
     setGeoLoading(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (!isMountedRef.current) return;
         setGeoLoading(false);
         const coords: google.maps.LatLngLiteral = {
           lat: position.coords.latitude,
@@ -545,6 +587,7 @@ function InteractiveMapWorkbench() {
         });
       },
       () => {
+        if (!isMountedRef.current) return;
         setGeoLoading(false);
         setGeoError(
           'Não conseguimos acessar sua localização. Sem problemas: basta digitar seu bairro ou rua no campo acima.'
@@ -603,7 +646,11 @@ function InteractiveMapWorkbench() {
           </button>
         </div>
 
-        <form onSubmit={handleCalculateManualRoute} className="relative">
+        <form
+          ref={formContainerRef}
+          onSubmit={handleCalculateManualRoute}
+          className="relative"
+        >
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
               <label htmlFor="input-map-origem" className="sr-only">
@@ -894,3 +941,5 @@ export function ClinicInteractiveMap() {
     </APIProvider>
   );
 }
+
+export default ClinicInteractiveMap;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { buildDirectWhatsAppUrl } from '../utils/triage';
@@ -45,8 +45,31 @@ export function Navbar() {
     'Olá! Vim pelo site da Clínica Odontológica Francisco Lemos e gostaria de agendar uma consulta.'
   );
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
+
   return (
-    <header className="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-canvas-200">
+    <header className="fixed top-0 inset-x-0 z-50 bg-white sm:bg-white/95 sm:backdrop-blur-sm border-b border-canvas-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-[76px] flex items-center justify-between gap-6 lg:gap-8">
         {/* Zona 1: Logo oficial da clínica */}
         <a

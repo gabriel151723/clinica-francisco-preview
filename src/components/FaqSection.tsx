@@ -20,7 +20,7 @@ export function FaqSection() {
   return (
     <section
       id="duvidas"
-      className="py-20 lg:py-24 bg-canvas-50 border-t border-canvas-200/80 scroll-mt-20"
+      className="cv-auto py-20 lg:py-24 bg-canvas-50 border-t border-canvas-200/80 scroll-mt-20"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">

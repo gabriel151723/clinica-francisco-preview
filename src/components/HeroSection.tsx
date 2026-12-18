@@ -173,6 +173,11 @@ export function HeroSection({ onStartTriage, onQuickIntent }: HeroSectionProps) 
                 <img
                   src={CLINIC_CONFIG.images.doctorPortrait}
                   alt={`${CLINIC_CONFIG.doctor.name}, cirurgião-dentista da 2ª geração da ${CLINIC_CONFIG.clinicName}`}
+                  width={720}
+                  height={960}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   onError={() => setPortraitFailed(true)}
                   className="absolute inset-0 h-full w-full object-cover object-top"

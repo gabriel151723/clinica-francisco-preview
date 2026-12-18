@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   Car,
   Check,
   Clock,
@@ -11,31 +12,112 @@ import {
 import { CLINIC_CONFIG, formatFullAddressForCopy } from '../config/clinic';
 import { useClinicOpenStatus } from '../hooks/useClinicOpenStatus';
 import { trackEvent } from '../utils/tracking';
-import { ClinicInteractiveMap } from './ClinicInteractiveMap';
+import { MapErrorBoundary } from './MapErrorBoundary';
+
+// Code-splitting: o SDK do Google Maps só é baixado quando o visitante chega perto de #localizacao
+const LazyClinicInteractiveMap = lazy(() => import('./ClinicInteractiveMap'));
+
+function copyTextFallback(text: string): boolean {
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  textarea.style.pointerEvents = 'none';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let success = false;
+  try {
+    success = document.execCommand('copy');
+  } catch {
+    success = false;
+  }
+  document.body.removeChild(textarea);
+  return success;
+}
 
 export function LocationSection() {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [shouldLoadMap, setShouldLoadMap] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#localizacao'
+  );
+  const mapTriggerRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const clinicStatus = useClinicOpenStatus();
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (shouldLoadMap) return;
+
+    const onHashChange = () => {
+      if (window.location.hash === '#localizacao') {
+        setShouldLoadMap(true);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+
+    const target = mapTriggerRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadMap(true);
+      return () => window.removeEventListener('hashchange', onHashChange);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+
+    observer.observe(target);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, [shouldLoadMap]);
 
   const handleCopyAddress = async () => {
     const fullAddress = formatFullAddressForCopy();
     trackEvent('copy_clinic_address');
+
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+
+    let ok = false;
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         await navigator.clipboard.writeText(fullAddress);
+        ok = true;
+      } else {
+        ok = copyTextFallback(fullAddress);
       }
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3000);
     } catch {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3000);
+      ok = copyTextFallback(fullAddress);
     }
+
+    setCopyStatus(ok ? 'copied' : 'error');
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyStatus('idle');
+      copyTimerRef.current = null;
+    }, 3000);
   };
 
   return (
     <section
       id="localizacao"
-      className="py-20 lg:py-24 bg-white border-t border-canvas-200/80 scroll-mt-20"
+      className="cv-auto py-20 lg:py-24 bg-white border-t border-canvas-200/80 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10">
@@ -52,9 +134,52 @@ export function LocationSection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Coluna Esquerda: Mapa Interativo Google Maps com Rotas */}
-          <div className="lg:col-span-7">
-            <ClinicInteractiveMap />
+          {/* Coluna Esquerda: Mapa Interativo Google Maps (carregamento sob demanda) */}
+          <div ref={mapTriggerRef} className="lg:col-span-7">
+            {shouldLoadMap ? (
+              <MapErrorBoundary>
+                <Suspense
+                  fallback={
+                    <div
+                      aria-busy="true"
+                      className="rounded-2xl border border-canvas-200 bg-canvas-50 min-h-[530px] flex flex-col items-center justify-center p-8 text-center"
+                    >
+                      <MapPin
+                        className="w-6 h-6 text-brand-700 mb-2.5 animate-pulse"
+                        aria-hidden="true"
+                      />
+                      <p className="text-sm font-semibold text-ink-900">
+                        Carregando mapa interativo de Tancredo Neves...
+                      </p>
+                      <p className="mt-1 text-xs text-ink-500">
+                        R. Bahia, 6-A · Salvador – BA
+                      </p>
+                    </div>
+                  }
+                >
+                  <LazyClinicInteractiveMap />
+                </Suspense>
+              </MapErrorBoundary>
+            ) : (
+              <div className="rounded-2xl border border-canvas-200 bg-canvas-50 min-h-[530px] flex flex-col items-center justify-center p-8 text-center">
+                <MapPin className="w-7 h-7 text-brand-700 mb-3" aria-hidden="true" />
+                <p className="font-display text-xl font-semibold text-ink-900">
+                  R. Bahia, 6-A · Tancredo Neves
+                </p>
+                <p className="mt-1.5 text-sm text-ink-700 max-w-sm">
+                  O mapa interativo com cálculo de rotas carrega automaticamente ao chegar
+                  aqui para manter o site ultraleve no seu celular.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShouldLoadMap(true)}
+                  className="mt-5 inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+                >
+                  <Navigation className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Carregar mapa interativo</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Coluna Direita: Endereço detalhado, horário e atalhos de chegada */}
@@ -155,10 +280,15 @@ export function LocationSection() {
                 onClick={handleCopyAddress}
                 className="inline-flex items-center justify-center gap-2 bg-white hover:bg-canvas-100 text-ink-700 border border-canvas-200 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                {copied ? (
+                {copyStatus === 'copied' ? (
                   <>
                     <Check className="w-4 h-4 text-wa-600 shrink-0" aria-hidden="true" />
                     <span className="text-wa-700 font-semibold">Endereço copiado</span>
+                  </>
+                ) : copyStatus === 'error' ? (
+                  <>
+                    <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+                    <span className="text-amber-900 font-medium">Selecione para copiar</span>
                   </>
                 ) : (
                   <>
